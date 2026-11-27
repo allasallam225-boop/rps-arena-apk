@@ -1,0 +1,24 @@
+name: publish-apk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Download APK
+        run: |
+          curl -sSL --fail -o RPS-Arena-v0.9.2.apk "https://drive.usercontent.google.com/download?id=1STST5QXXYfvN2Cbzc_lSm9d6UPNJzJZQ&export=download&confirm=t"
+          ls -l RPS-Arena-v0.9.2.apk
+          echo "318f19106f689669c044e3b9b8e68773073309e290bdcfb24a59d18c75871e61  RPS-Arena-v0.9.2.apk" | sha256sum -c -
+      - name: Create release
+        run: gh release create v0.9.2 RPS-Arena-v0.9.2.apk --title "RPS Arena v0.9.2" --notes "Android build 0.9.2"
